@@ -112,6 +112,41 @@ async function datosPerfilesUsuarios(req, res) {
   // Ejecutamos la función principal
   iniciarProceso();
 }
+async function obtenerCorreoUsuario(req, res) {
+  let conexion;
+  try {
+    const idUsuario = req.session.idUsuario;
+
+    if (!idUsuario) {
+      return res
+        .status(401)
+        .json({ ok: false, message: "No hay sesión activa" });
+    }
+    conexion = await conectar();
+    let [rows] = await conexion.execute(
+      "SELECT Correo FROM usuarios WHERE Id_usuario = ?",
+      [idUsuario],
+    );
+    await conexion.end();
+
+    if (rows.length === 0) {
+      return res
+        .status(404)
+        .json({ ok: false, message: "Usuario no encontrado" });
+    }
+    return res.status(200).json({
+      ok: true,
+      usuario: rows[0], // Devuelve el correo del usuario
+    });
+  } catch (error) {
+    if (conexion) await conexion.end();
+    console.error("Error al obtener el correo:", error);
+    return res
+      .status(500)
+      .json({ ok: false, message: "Error interno del servidor" });
+  }
+}
 export let methods = {
   datosPerfilesUsuarios,
+  obtenerCorreoUsuario,
 };
