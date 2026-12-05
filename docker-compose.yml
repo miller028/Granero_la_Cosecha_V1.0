@@ -1,0 +1,11 @@
+services:
+  web:
+    build: .
+    container_name: granero_cosecha_v1
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    env_file:
+      - .env
+    volumes:
+      - ./app/archivos/fotosUsuario:/app/app/archivos/fotosUsuario
