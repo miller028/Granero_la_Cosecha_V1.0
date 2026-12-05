@@ -12,6 +12,8 @@ import { methods as listar } from "./controladores/listarUsuarios.js";
 import { methods as datosPerfilesUsuarios } from "./controladores/datosPerfilesUsuarios.js";
 import { methods as mostrarDatosDeUsuario } from "./controladores/mostrarDatosDeUsuario.js";
 import { methods as fotosUsuario } from "./controladores/fotosUsuario.js";
+import { methods as actualizar } from "./controladores/cambiarCorreoUsuario.js";
+import { methods as actualizarContrasena } from "./controladores/cambiarContrasenaUsuario.js";
 import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
 
@@ -29,6 +31,10 @@ app.set("view engine", "ejs"); // Paginas para renderizar.
 app.set("views", path.join(__dirname, "views"));
 app.use(express.static(__dirname + "/public"));
 app.use(express.static(__dirname + "/estilos"));
+app.use(express.static(__dirname + "/bootstrap"));
+app.use("/fontawesome", express.static(__dirname + "/fontawesomev6.7.2"));
+app.use("/jqueryv4.0", express.static(__dirname + "/jqueryv4.0"));
+app.use("/dataTables", express.static(__dirname + "/dataTables"));
 app.use(
   session({
     secret: "clave_secreta_para_tu_proyecto",
@@ -40,12 +46,8 @@ app.use(
 app.use("/fotosUsuario", fotosUsuario.servirFotos);
 //Rutas: ↓
 app.get("/", (req, res) => res.sendFile(__dirname + "/paginas/login.html")); // Formulario principal
-app.get("/registro", (req, res) =>
-  res.sendFile(__dirname + "/paginas/registrologin.html"),
-); // Formulario de registro
-app.get("/recuperarPassword", (req, res) =>
-  res.sendFile(__dirname + "/paginas/recuperarPassword.html"),
-); // Formulario de recuperacion de contraseña
+app.get("/registro", (req, res) => res.sendFile(__dirname + "/paginas/registrologin.html")); // Formulario de registro
+app.get("/recuperarPassword", (req, res) => res.sendFile(__dirname + "/paginas/recuperarPassword.html")); // Formulario de recuperacion de contraseña
 // Funciónes Middleware para verificar el token de la cookie: ↓
 function verificarToken(req, res, next) {
   let token = req.cookies.JWT; // Lee la cookie que guardas al iniciar sesión
@@ -71,18 +73,17 @@ app.get("/usuariosRegistrados", (req, res) => {
 app.get("/usuario", verificarToken, (req, res) => {
   res.render("usuario/usuario");
 }); // Pagina de rol de usuario
+app.get("/configuracion", (req, res) => {
+  res.render("usuario/configSeguridad");
+}); // Formulario de configuracion
 
 // Metodos de peticiones a node js: ↓
 app.post("/api/login", ingresar.ingresar);
 app.post("/api/registro", authentication.registroSistema);
-app.post(
-  "/api/recuperarPassword",
-  recuperacionContrasena.recuperacionContrasena,
-);
+app.post("/api/recuperarPassword", recuperacionContrasena.recuperacionContrasena);
 app.get("/api/usuarios", listar.listarUsuarios);
-app.post(
-  "/api/perfilUsuario",
-  fotosUsuario.actualizar.single("foto"),
-  datosPerfilesUsuarios.datosPerfilesUsuarios,
-);
+app.post("/api/perfilUsuario", fotosUsuario.actualizar.single("foto"), datosPerfilesUsuarios.datosPerfilesUsuarios);
 app.get("/editarPerfil", mostrarDatosDeUsuario.mostrarPerfil); // Formulario de editar perfil
+app.get("/api/perfilUsuario", datosPerfilesUsuarios.obtenerCorreoUsuario); // Muestra el correo del usuario y el formulario
+app.patch("/api/actualizarCorreo", actualizar.cambiarCorreoUsuario);
+app.patch("/api/actualizarContrasena", actualizarContrasena.cambiarContrasenaUsuario);
