@@ -44,6 +44,10 @@ app.use(
   }),
 );
 app.use("/fotosUsuario", fotosUsuario.servirFotos);
+app.use((req, res, next) => {
+  res.locals.usuario = req.session.usuario || null;
+  next();
+});
 //Rutas: ↓
 app.get("/", (req, res) => res.sendFile(__dirname + "/paginas/login.html")); // Formulario principal
 app.get("/registro", (req, res) => res.sendFile(__dirname + "/paginas/registrologin.html")); // Formulario de registro
