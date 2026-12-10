@@ -26,8 +26,7 @@ async function ingresar(req, res) {
       // 1. Obtenemos la conexión abierta usando await:↓
       let conexion = await conectar();
       // 2. Realiza la consulta si el correo ya existe en la tabla USUARIOS: ↓
-      let query =
-        "SELECT  Id_usuario, Correo, Contraseña AS password FROM usuarios WHERE Correo = ?";
+      let query = "SELECT  Id_usuario, Nombres, Correo, Contraseña AS password FROM usuarios WHERE Correo = ?";
       let [resultado] = await conexion.execute(query, [correo]);
       //3.  Validacion si el correo existe: ↓
       if (resultado.length > 0) {
@@ -36,10 +35,7 @@ async function ingresar(req, res) {
         let idUsuario = resultado[0].Id_usuario; // Captura del Id del usuario
         console.log("El Id del usuario es: " + idUsuario);
         //6. Validar contraseñas iguales: ↓
-        let contrasenaValida = await bcrypt.compare(
-          contrasena,
-          usuarioEncontrado,
-        );
+        let contrasenaValida = await bcrypt.compare(contrasena, usuarioEncontrado);
         if (!contrasenaValida) {
           return res.status(400).json({
             success: false,
@@ -48,22 +44,18 @@ async function ingresar(req, res) {
         } else {
           // GUARDAS EL ID EN LA SESIÓN AQUÍ
           req.session.idUsuario = idUsuario;
+          // 2. Guardas solo el nombre para el saludo en las vistas
+          req.session.usuario = {
+            Nombres: resultado[0].Nombres,
+          };
           // 💡 Añade este console.log aquí mismo para verificar en la terminal:
-          console.log(
-            "--> ¡ID guardado exitosamente en la sesión:",
-            req.session.idUsuario,
-          );
+          console.log("--> ¡ID guardado exitosamente en la sesión:", req.session.idUsuario);
+          console.log("--> ¡Nombre guardado exitosamente en la sesión:", req.session.usuario);
           //8. Autenticacion mediante tokens: ↓
-          let generarToken = jsonwebtoken.sign(
-            { correo: correo },
-            process.env.JWT_SECRET,
-            { expiresIn: process.env.JWT_TIEMPO_DE_EXPIRACION },
-          );
+          let generarToken = jsonwebtoken.sign({ correo: correo }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_TIEMPO_DE_EXPIRACION });
           // 9. Creacion de una cookies: ↓
           let cookieOpcion = {
-            expires: new Date(
-              Date.now() + process.env.JWT_COOKIE_EXPIRACION * 1000,
-            ), // 24*60*100 es igual a 1 dia
+            expires: new Date(Date.now() + process.env.JWT_COOKIE_EXPIRACION * 1000), // 24*60*100 es igual a 1 dia
             path: "/",
           };
           // Mensaje al cliente de la cookie
