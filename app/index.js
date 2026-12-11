@@ -14,6 +14,8 @@ import { methods as mostrarDatosDeUsuario } from "./controladores/mostrarDatosDe
 import { methods as fotosUsuario } from "./controladores/fotosUsuario.js";
 import { methods as actualizar } from "./controladores/cambiarCorreoUsuario.js";
 import { methods as actualizarContrasena } from "./controladores/cambiarContrasenaUsuario.js";
+import { methods as salir } from "./controladores/cerrarSesion.js";
+import { methods as autenticacionMiddleware } from "./controladores/verificarSesion.js";
 import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
 
@@ -86,8 +88,9 @@ app.post("/api/login", ingresar.ingresar);
 app.post("/api/registro", authentication.registroSistema);
 app.post("/api/recuperarPassword", recuperacionContrasena.recuperacionContrasena);
 app.get("/api/usuarios", listar.listarUsuarios);
-app.post("/api/perfilUsuario", fotosUsuario.actualizar.single("foto"), datosPerfilesUsuarios.datosPerfilesUsuarios);
-app.get("/editarPerfil", mostrarDatosDeUsuario.mostrarPerfil); // Formulario de editar perfil
+app.post("/api/perfilUsuario", autenticacionMiddleware.verificarSesion, fotosUsuario.actualizar.single("foto"), datosPerfilesUsuarios.datosPerfilesUsuarios);
+app.get("/editarPerfil", autenticacionMiddleware.verificarSesion, mostrarDatosDeUsuario.mostrarPerfil); // Formulario de editar perfil
 app.get("/api/perfilUsuario", datosPerfilesUsuarios.obtenerCorreoUsuario); // Muestra el correo del usuario y el formulario
-app.patch("/api/actualizarCorreo", actualizar.cambiarCorreoUsuario);
-app.patch("/api/actualizarContrasena", actualizarContrasena.cambiarContrasenaUsuario);
+app.patch("/api/actualizarCorreo", autenticacionMiddleware.verificarSesion, actualizar.cambiarCorreoUsuario);
+app.patch("/api/actualizarContrasena", autenticacionMiddleware.verificarSesion, actualizarContrasena.cambiarContrasenaUsuario);
+app.post("/api/salir", salir.cerrarSesion); // Al darle clic en salir, muesta el formulario de login.
