@@ -16,6 +16,7 @@ import { methods as actualizar } from "./controladores/cambiarCorreoUsuario.js";
 import { methods as actualizarContrasena } from "./controladores/cambiarContrasenaUsuario.js";
 import { methods as salir } from "./controladores/cerrarSesion.js";
 import { methods as autenticacionMiddleware } from "./controladores/verificarSesion.js";
+import { methods as verificarRol } from "./controladores/verificarRol.js";
 import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
 
@@ -70,16 +71,16 @@ function verificarToken(req, res, next) {
   }
 }
 // Renderizados de pagina de rol administrador: ↓
-app.get("/admin", verificarToken, (req, res) => {
+app.get("/admin", verificarToken, verificarRol.permitirRoles(1), (req, res) => {
   res.render("administrador/principal");
 }); // Pagina de rol Administrador
-app.get("/usuariosRegistrados", (req, res) => {
+app.get("/usuariosRegistrados", verificarToken, verificarRol.permitirRoles(1), (req, res) => {
   res.render("administrador/usuariosRegistrados");
 }); // Pagina de Usuarios registrados
 app.get("/usuario", verificarToken, (req, res) => {
   res.render("usuario/usuario");
 }); // Pagina de rol de usuario
-app.get("/configuracion", (req, res) => {
+app.get("/configuracion", autenticacionMiddleware.verificarSesion, verificarRol.permitirRoles(1, 2, 3), (req, res) => {
   res.render("usuario/configSeguridad");
 }); // Formulario de configuracion
 
@@ -89,7 +90,7 @@ app.post("/api/registro", authentication.registroSistema);
 app.post("/api/recuperarPassword", recuperacionContrasena.recuperacionContrasena);
 app.get("/api/usuarios", listar.listarUsuarios);
 app.post("/api/perfilUsuario", autenticacionMiddleware.verificarSesion, fotosUsuario.actualizar.single("foto"), datosPerfilesUsuarios.datosPerfilesUsuarios);
-app.get("/editarPerfil", autenticacionMiddleware.verificarSesion, mostrarDatosDeUsuario.mostrarPerfil); // Formulario de editar perfil
+app.get("/editarPerfil", autenticacionMiddleware.verificarSesion, verificarRol.permitirRoles(1, 2, 3), mostrarDatosDeUsuario.mostrarPerfil); // Formulario de editar perfil
 app.get("/api/perfilUsuario", datosPerfilesUsuarios.obtenerCorreoUsuario); // Muestra el correo del usuario y el formulario
 app.patch("/api/actualizarCorreo", autenticacionMiddleware.verificarSesion, actualizar.cambiarCorreoUsuario);
 app.patch("/api/actualizarContrasena", autenticacionMiddleware.verificarSesion, actualizarContrasena.cambiarContrasenaUsuario);

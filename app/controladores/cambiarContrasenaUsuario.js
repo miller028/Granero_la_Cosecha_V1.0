@@ -1,4 +1,3 @@
-import bcrypt from "bcryptjs";
 // Libreria para encriptar contraseñas:↓
 import bcryptjs from "bcryptjs";
 import { conectar } from "../baseDeDatos/conexion.js";
@@ -39,7 +38,7 @@ async function cambiarContrasenaUsuario(req, res) {
         let usuario = usuarios[0];
         let correoUsuario = usuario.Correo; // Aquí tienes el correo guardado en MySQ
         //5. Verificar que la contraseña actual ingresada coincida con la de MySQL
-        let contrasenaValida = await bcrypt.compare(passwordActual, usuario.Contraseña);
+        let contrasenaValida = await bcryptjs.compare(passwordActual, usuario.Contraseña);
         if (!contrasenaValida) {
           await conexion.end();
           return res.status(401).json({
@@ -60,9 +59,16 @@ async function cambiarContrasenaUsuario(req, res) {
         let salt = await bcryptjs.genSalt(10);
         let nuevaContrasenaEncriptada = await bcryptjs.hash(contrasenaConfirmar, salt);
         // 8. Ejecutar el UPDATE en MySQL usando nuevaContrasenaEncriptad
-        await conexion.execute("UPDATE usuarios SET Contraseña = ?, Fecha_modificacion = (UTC_TIMESTAMP() - INTERVAL 5 HOUR) WHERE Id_usuario = ?", [nuevaContrasenaEncriptada, idUsuario]);
+        await conexion.execute("UPDATE usuarios SET Contraseña = ?, Cambiar_clave = 0, Fecha_modificacion = (UTC_TIMESTAMP() - INTERVAL 5 HOUR) WHERE Id_usuario = ?", [
+          nuevaContrasenaEncriptada,
+          idUsuario,
+        ]);
         await conexion.end();
-        //9. Enviar correo de confirmación con Amazon SES
+        // Actualizar la bandera en la sesión activa: ↓
+        if (req.session.usuario) {
+          req.session.usuario.Cambiar_clave = 0;
+        }
+        //9. Enviar correo de confirmación con Amazon SES: ↓
         try {
           await enviarCorreo.enviarCorreo({
             para: correoUsuario,
@@ -78,9 +84,11 @@ async function cambiarContrasenaUsuario(req, res) {
         } catch (errorCorreo) {
           console.error("Fallo el envío por SES:", errorCorreo);
         }
+        let rutaDestino = Number(req.session.usuario?.id_rol) === 1 ? "/admin" : "/usuario";
         return res.status(200).json({
           status: "ok",
           message: "Contraseña actualizada con éxito",
+          redirect: rutaDestino,
         });
       }
       //8. Cerramos la conexión cuando termines de usarla: ↓
