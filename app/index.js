@@ -72,13 +72,13 @@ function verificarToken(req, res, next) {
 }
 // Renderizados de pagina de rol administrador: ↓
 app.get("/admin", verificarToken, verificarRol.permitirRoles(1), (req, res) => {
-  res.render("administrador/principal");
+  res.render("administrador/principal", { usuario: req.session.usuario });
 }); // Pagina de rol Administrador
 app.get("/usuariosRegistrados", verificarToken, verificarRol.permitirRoles(1), (req, res) => {
-  res.render("administrador/usuariosRegistrados");
+  res.render("administrador/usuariosRegistrados", { usuario: req.session.usuario });
 }); // Pagina de Usuarios registrados
 app.get("/usuario", verificarToken, (req, res) => {
-  res.render("usuario/usuario");
+  res.render("usuario/usuario", { usuario: req.session.usuario });
 }); // Pagina de rol de usuario
 app.get("/configuracion", autenticacionMiddleware.verificarSesion, verificarRol.permitirRoles(1, 2, 3), (req, res) => {
   res.render("usuario/configSeguridad");

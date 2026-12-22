@@ -11,9 +11,11 @@ let permitirRoles = (...rolesPermitidos) => {
       if (req.originalUrl.startsWith("/api/")) {
         return res.status(403).json({ mensaje: "Acceso denegado: no tienes permisos para esta acción." });
       }
-      return res.status(403).render("sinPermiso", {
+      let rutaInicio = Number(usuario.id_rol) === 1 ? "/admin" : "/usuario";
+      return res.status(403).render("usuario/sinPermiso", {
         usuario,
         mensaje: "No tienes permisos para acceder a este módulo.",
+        rutaInicio,
       });
     }
     next();
